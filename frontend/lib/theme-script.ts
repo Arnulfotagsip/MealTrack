@@ -1,0 +1,2 @@
+/** Runs before the first paint, so the page never flashes in the wrong theme. */
+export const THEME_SCRIPT = `(()=>{const q=matchMedia("(prefers-color-scheme: dark)");const f=()=>{let t=null;try{t=localStorage.getItem("theme")}catch{}document.documentElement.classList.toggle("dark",t==="dark"||(t!=="light"&&q.matches))};f();q.addEventListener("change",f);addEventListener("storage",f);addEventListener("themechange",f)})()`;

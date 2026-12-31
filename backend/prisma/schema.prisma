@@ -1,0 +1,158 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  name         String   @db.VarChar(100)
+  /// Always stored trimmed and lowercased (enforced by a CHECK constraint).
+  email        String   @unique @db.VarChar(254)
+  /// Null for accounts that only sign in with Google.
+  passwordHash String?  @map("password_hash")
+  /// Google account ID (the "sub" claim). Unlike an email address, it never changes.
+  googleId     String?  @unique @map("google_id") @db.VarChar(255)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  sessions       Session[]
+  mealCategories MealCategory[]
+  meals          Meal[]
+  personalFoods  PersonalFood[]
+  nutritionGoal  NutritionGoal?
+  weightRecords  WeightRecord[]
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  /// SHA-256 of the cookie token, so a database leak does not expose live sessions.
+  tokenHash String   @unique @map("token_hash") @db.Char(64)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+/// Names are unique per user, ignoring case (index defined in the migration SQL).
+model MealCategory {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  name      String   @db.VarChar(50)
+  isDefault Boolean  @default(false) @map("is_default")
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  meals Meal[]
+
+  /// Target of the composite foreign key on Meal.
+  @@unique([id, userId])
+  @@map("meal_categories")
+}
+
+model Meal {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  mealCategoryId String   @map("meal_category_id") @db.Uuid
+  title          String?  @db.VarChar(120)
+  /// Calendar date without a time, so time zones can never shift a meal to another day.
+  mealDate       DateTime @map("meal_date") @db.Date
+  notes          String?  @db.VarChar(1000)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Includes userId so a meal cannot use another user's category.
+  /// NoAction blocks deleting a category in use, but still lets a user deletion cascade.
+  mealCategory MealCategory @relation(fields: [mealCategoryId, userId], references: [id, userId], onDelete: NoAction, onUpdate: NoAction)
+  foodItems    FoodItem[]
+
+  @@index([userId, mealDate])
+  @@index([mealCategoryId, userId])
+  @@map("meals")
+}
+
+/// A snapshot of what was eaten. Editing the food library never changes it.
+/// Nutrition values are for ONE serving; totals are value * quantity.
+model FoodItem {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  mealId        String   @map("meal_id") @db.Uuid
+  foodName      String   @map("food_name") @db.VarChar(120)
+  servingSize   String   @map("serving_size") @db.VarChar(60)
+  quantity      Decimal  @default(1) @db.Decimal(8, 2)
+  calories      Decimal  @db.Decimal(8, 2)
+  protein       Decimal  @default(0) @db.Decimal(8, 2)
+  carbohydrates Decimal  @default(0) @db.Decimal(8, 2)
+  fat           Decimal  @default(0) @db.Decimal(8, 2)
+  position      Int      @default(0)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  meal Meal @relation(fields: [mealId], references: [id], onDelete: Cascade)
+
+  @@index([mealId])
+  @@map("food_items")
+}
+
+/// Name + serving size is unique per user, ignoring case (index in the migration SQL).
+model PersonalFood {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  foodName      String   @map("food_name") @db.VarChar(120)
+  servingSize   String   @map("serving_size") @db.VarChar(60)
+  calories      Decimal  @db.Decimal(8, 2)
+  protein       Decimal  @default(0) @db.Decimal(8, 2)
+  carbohydrates Decimal  @default(0) @db.Decimal(8, 2)
+  fat           Decimal  @default(0) @db.Decimal(8, 2)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("personal_foods")
+}
+
+model NutritionGoal {
+  id                 String   @id @default(uuid(7)) @db.Uuid
+  userId             String   @unique @map("user_id") @db.Uuid
+  dailyCalories      Decimal  @map("daily_calories") @db.Decimal(8, 2)
+  dailyProtein       Decimal  @map("daily_protein") @db.Decimal(8, 2)
+  dailyCarbohydrates Decimal  @map("daily_carbohydrates") @db.Decimal(8, 2)
+  dailyFat           Decimal  @map("daily_fat") @db.Decimal(8, 2)
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("nutrition_goals")
+}
+
+model WeightRecord {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  /// Kilograms.
+  weight     Decimal  @db.Decimal(5, 2)
+  recordedAt DateTime @map("recorded_at") @db.Date
+  notes      String?  @db.VarChar(500)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, recordedAt])
+  @@map("weight_records")
+}

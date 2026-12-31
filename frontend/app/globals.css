@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --background: #f6f7f2;
+  --card: #ffffff;
+  --sunken: #eef1eb;
+  --foreground: #1c2622;
+  --muted: #5a6862;
+  --border: #e1e6df;
+  --primary: #047857;
+  --primary-hover: #065f46;
+  --on-primary: #ffffff;
+  --soft: #dcf2e6;
+  --on-soft: #065f46;
+  --danger: #b42323;
+  --danger-soft: #fdeaea;
+  --calories: #0a8f66;
+  --protein: #2a78d6;
+  --carbs: #d98200;
+  --fat: #c2417c;
+  --shadow: 0 1px 2px rgb(28 38 34 / 0.04), 0 8px 24px -12px rgb(28 38 34 / 0.12);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0d1412;
+  --card: #18211e;
+  --sunken: #212c28;
+  --foreground: #e9f0ec;
+  --muted: #9cada5;
+  --border: #2b3833;
+  --primary: #34d399;
+  --primary-hover: #6ee7b7;
+  --on-primary: #04251a;
+  --soft: #15392c;
+  --on-soft: #8ff0c6;
+  --danger: #f59090;
+  --danger-soft: #3d1f20;
+  --calories: #1fae7d;
+  --protein: #3987e5;
+  --carbs: #c98500;
+  --fat: #d55181;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-sunken: var(--sunken);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-soft: var(--soft);
+  --color-on-soft: var(--on-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-calories: var(--calories);
+  --shadow-card: var(--shadow);
+  --font-sans: var(--font-geist-sans);
+  --font-display: var(--font-bricolage);
+}
+
+@layer base {
+  html {
+    background: var(--background);
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-geist-sans), system-ui, sans-serif;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  button:not(:disabled), select, summary, [role="button"] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(10 18 15 / 0.5);
+    backdrop-filter: blur(3px);
+  }
+}
+
+@layer utilities {
+  .figure {
+    font-family: var(--font-bricolage), system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: rise 180ms ease-out;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

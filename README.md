@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MealTrack
 
-## Getting Started
+A personal meal and nutrition tracker. `frontend/` is a Next.js app, `backend/` is an Express API, and everything is stored in PostgreSQL. See [ARCHITECTURE.md](ARCHITECTURE.md) for how it fits together.
 
-First, run the development server:
+## Run it
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Needs Node 24.7 or newer. Run these from this folder.
+
+First time only:
+
+```
+npm --prefix backend install
+npm --prefix frontend install
+npm --prefix backend run db:generate
+npm --prefix backend run db:deploy
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Copy `backend/.env.example` to `backend/.env` and fill it in.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**Everyday use** (fast and light on memory):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+npm run build
+npm start
+```
 
-## Learn More
+Build again only after the code changes.
 
-To learn more about Next.js, take a look at the following resources:
+**While changing code:** `npm run dev`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Then open http://localhost:3000. Ctrl+C stops both apps.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Tests
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`npm --prefix backend test` runs against the database in `backend/.env`. It creates throwaway accounts and deletes them afterwards.
