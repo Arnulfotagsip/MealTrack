@@ -33,3 +33,9 @@ Then open http://localhost:3000. Ctrl+C stops both apps.
 ## Tests
 
 `npm --prefix backend test` runs against the database in `backend/.env`. It creates throwaway accounts and deletes them afterwards.
+
+## Installing the app
+
+MealTrack can be installed from **Settings > Install app**, or from the browser menu. It works on `localhost`; on any other address, including a phone, the site must use HTTPS.
+
+The app needs a connection. `frontend/public/sw.js` only shows an offline page, and never stores meals or account data on the device.

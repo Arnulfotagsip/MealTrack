@@ -1,6 +1,6 @@
 "use client";
 import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Toaster } from "sonner";
 import { USER_KEY } from "@/hooks/use-data";
 import { ApiError } from "@/lib/api";
@@ -24,6 +24,10 @@ function createClient() {
 export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(createClient);
   const { theme } = useTheme();
+  useEffect(() => {
+    // Not available on plain http addresses or in some private windows; the app works without it.
+    navigator.serviceWorker?.register("/sw.js", { updateViaCache: "none" }).catch(() => {});
+  }, []);
   return (
     <QueryClientProvider client={client}>
       {children}

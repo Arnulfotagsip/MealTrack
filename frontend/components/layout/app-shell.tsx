@@ -1,5 +1,5 @@
 "use client";
-import { Ellipsis, LogOut, PanelLeftClose, PanelLeftOpen, Plus } from "lucide-react";
+import { Download, Ellipsis, LogOut, PanelLeftClose, PanelLeftOpen, Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -10,6 +10,7 @@ import { ErrorState } from "@/components/ui/surface";
 import { useSetUser, useUser } from "@/hooks/use-data";
 import { useToday } from "@/hooks/use-today";
 import { errorMessage } from "@/lib/api";
+import { useInstall } from "@/lib/install";
 import { useSidebarCollapsed } from "@/lib/preferences";
 import { authService } from "@/services";
 import { cx } from "@/utils/format";
@@ -37,6 +38,7 @@ const itemClass = (active: boolean) =>
 function NavItems({ compact, onNavigate }: { compact?: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
   const logout = useLogout();
+  const { status, install } = useInstall();
   return (
     <nav aria-label="Main" className="flex flex-1 flex-col gap-1">
       {NAVIGATION.map(({ href, label, icon: Icon }) => (
@@ -52,7 +54,13 @@ function NavItems({ compact, onNavigate }: { compact?: boolean; onNavigate?: () 
           <span className={compact ? "sr-only" : undefined}>{label}</span>
         </Link>
       ))}
-      <button type="button" onClick={logout} title={compact ? "Logout" : undefined} className={cx(itemClass(false), "mt-auto")}>
+      {status === "ready" && (
+        <button type="button" onClick={() => void install()} title={compact ? "Install app" : undefined} className={cx(itemClass(false), "mt-auto")}>
+          <Download aria-hidden />
+          <span className={compact ? "sr-only" : undefined}>Install app</span>
+        </button>
+      )}
+      <button type="button" onClick={logout} title={compact ? "Logout" : undefined} className={cx(itemClass(false), status !== "ready" && "mt-auto")}>
         <LogOut aria-hidden />
         <span className={compact ? "sr-only" : undefined}>Logout</span>
       </button>

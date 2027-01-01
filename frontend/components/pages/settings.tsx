@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { GOOGLE_ERRORS, GoogleButton } from "@/components/auth/google-button";
+import { InstallCard } from "@/components/pages/install-card";
 import { CategoryDialog } from "@/components/meals/category-dialog";
 import { Button, IconButton } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/dialog";
@@ -158,7 +159,7 @@ export function SettingsPage() {
       <PageHeader title="Settings" />
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <div className="space-y-5"><ProfileCard user={user} /><CategoriesCard /></div>
-        <div className="space-y-5"><AppearanceCard /><SignInCard user={user} /></div>
+        <div className="space-y-5"><AppearanceCard /><InstallCard /><SignInCard user={user} /></div>
       </div>
     </>
   );

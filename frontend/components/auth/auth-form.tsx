@@ -13,8 +13,8 @@ import { loginSchema, registerSchema } from "@/utils/schemas";
 import { GOOGLE_ERRORS, GoogleButton } from "./google-button";
 
 const COPY = {
-  login: { title: "Welcome back", submit: "Sign in", question: "New to MealTrack?", other: "Create an account", href: "/register" },
-  register: { title: "Create your account", submit: "Create account", question: "Already have an account?", other: "Sign in", href: "/login" },
+  login: { title: "Welcome back", subtitle: "Sign in to log today's meals.", submit: "Sign in", question: "New to MealTrack?", other: "Create an account", href: "/register" },
+  register: { title: "Create your account", subtitle: "Start your own meal history.", submit: "Create account", question: "Already have an account?", other: "Sign in", href: "/login" },
 };
 
 export function AuthForm({ mode }: { mode: keyof typeof COPY }) {
@@ -44,7 +44,10 @@ export function AuthForm({ mode }: { mode: keyof typeof COPY }) {
 
   return (
     <>
-      <h1 className="mb-6 font-display text-3xl font-semibold tracking-tight">{copy.title}</h1>
+      <div className="mb-8 text-center">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-balance">{copy.title}</h1>
+        <p className="mt-2 text-sm text-muted">{copy.subtitle}</p>
+      </div>
       <GoogleButton>Continue with Google</GoogleButton>
       <div className="my-5 flex items-center gap-3 text-xs text-muted before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border">
         or use your email
