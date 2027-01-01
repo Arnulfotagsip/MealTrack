@@ -2,7 +2,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { FormError, TextField } from "@/components/ui/form";
@@ -24,12 +24,22 @@ export function AuthForm({ mode }: { mode: keyof typeof COPY }) {
   const googleError = useSearchParams().get("error");
   const [error, setError] = useState(googleError ? GOOGLE_ERRORS[googleError] : undefined);
   const [leaving, setLeaving] = useState(false);
-  const { register, handleSubmit, formState } = useForm({
+  const { register, handleSubmit, formState, reset } = useForm({
     // Signing in has no name field, so it validates a name that is always filled in.
     resolver: zodResolver(mode === "login" ? registerSchema.extend(loginSchema.shape) : registerSchema),
     defaultValues: { name: mode === "login" ? "-" : "", email: "", password: "" },
   });
   const { errors, isSubmitting } = formState;
+
+  // Next.js keeps this page in memory after leaving it. Without this, the last person's email and
+  // password would still be filled in after they log out.
+  useLayoutEffect(
+    () => () => {
+      reset();
+      setLeaving(false);
+    },
+    [reset],
+  );
 
   const submit = handleSubmit(async ({ name, email, password }) => {
     setError(undefined);
