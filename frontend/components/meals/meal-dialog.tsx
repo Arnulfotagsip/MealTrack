@@ -1,7 +1,7 @@
 "use client";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useFieldArray, useForm, useWatch, type Control } from "react-hook-form";
 import { toast } from "sonner";
 import type { z } from "zod";
@@ -63,6 +63,7 @@ export function MealDialog(props: Props) {
 
 function MealForm({ meal, date, categoryId, onClose, title, categories }: Props & { title: string; categories: Category[] }) {
   const [addingCategory, setAddingCategory] = useState(false);
+  const [createdId, setCreatedId] = useState<string>();
   const [error, setError] = useState<string>();
   const save = useSave((input: MealInput) => mealService.save(input, meal?.id));
   const saveCategory = useSave((input: { name: string }) => categoryService.save(input));
@@ -78,6 +79,12 @@ function MealForm({ meal, date, categoryId, onClose, title, categories }: Props 
   });
   const { fields, append, remove, update } = useFieldArray({ control, name: "foodItems" });
   const { errors } = formState;
+
+  // A new category can only be selected once its option is on the page.
+  const createdReady = categories.some((category) => category.id === createdId);
+  useEffect(() => {
+    if (createdId && createdReady) setValue("mealCategoryId", createdId, { shouldValidate: true });
+  }, [createdId, createdReady, setValue]);
 
   function pick(food: Food) {
     const last = fields.length - 1;
@@ -153,9 +160,7 @@ function MealForm({ meal, date, categoryId, onClose, title, categories }: Props 
       {addingCategory && (
         <CategoryDialog
           onSave={async (input) => {
-            const created = await saveCategory.mutateAsync(input);
-            // The refreshed list has rendered its new option by now, so it can be selected.
-            requestAnimationFrame(() => setValue("mealCategoryId", created.id, { shouldValidate: true }));
+            setCreatedId((await saveCategory.mutateAsync(input)).id);
           }}
           onClose={() => setAddingCategory(false)}
         />

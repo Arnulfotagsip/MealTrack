@@ -85,6 +85,14 @@ describe("authentication", () => {
     await other.get("/api/auth/me").expect(401);
   });
 
+  it("locks only the account whose password is being guessed", async () => {
+    const guess = (email: string) => request(app).post("/api/auth/login").send({ email, password: "wrong" });
+    const target = newEmail();
+    for (let i = 0; i < 3; i++) await Promise.all(Array.from({ length: 5 }, () => guess(target).expect(401)));
+    await guess(target.toUpperCase()).expect(429);
+    await request(app).post("/api/auth/login").send({ email: bob.email, password }).expect(200);
+  });
+
   it("blocks changes sent from another website", async () => {
     await alice.agent.post("/api/categories").set("Origin", "https://evil.example").send({ name: "Evil" }).expect(403);
   });

@@ -14,4 +14,8 @@ const adapter = new PrismaPg({
   keepAlive: true,
 });
 
-export const prisma = new PrismaClient({ adapter });
+export const prisma = new PrismaClient({
+  adapter,
+  // The defaults (2s to start, 5s to finish) fail when a new connection is slow to open.
+  transactionOptions: { maxWait: 20_000, timeout: 20_000 },
+});

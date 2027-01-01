@@ -7,7 +7,7 @@ export const unknownRoute: RequestHandler = () => {
   throw new HttpError(404, "Not found.");
 };
 
-const CONNECTION_CODES = new Set(["P1001", "P1002", "P1008", "P1017", "P2024", "ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "ENOTFOUND", "EAI_AGAIN"]);
+const CONNECTION_CODES = new Set(["P1001", "P1002", "P1008", "P1017", "P2024", "P2028", "ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "ENOTFOUND", "EAI_AGAIN"]);
 
 function isConnectionError(error: unknown) {
   const { code, message } = error as { code?: string; message?: string };
